@@ -1,0 +1,58 @@
+services:
+  backend:
+    # image: python:latest
+    build:
+      context: ./backend
+      dockerfile: DockerFile
+    ports:
+      - "8080:8000"
+    command: uvicorn main:app --reload --host 0.0.0.0 --port 8000
+    environment:
+      - PORT=8000
+      - MY_PROJECT=Hello World
+    env_file:
+      - .env.sample
+    volumes:
+      - ./backend/src:/app
+    depends_on:
+      - db_service
+    develop:
+      watch:
+        - action : rebuild
+          path : ./backend/requirements.txt
+        - action : rebuild
+          path : ./backend/DockerFile
+        - action : restart
+          path : backend/src/
+          # target : /app
+  #database url = postgresql + psycopg://username:pw@dbhost:dbport
+  db_service:
+      image: postgres:17.5
+      ports:
+        - 5432:5432
+      environment:
+        - POSTGRES_USER=dbuser
+        - POSTGRES_PASSWORD=db-password
+        - POSTGRES_DB=mydb
+      # env_file:
+      #   - .env.sample-db
+      volumes:
+        - dc_managed_db_volume:/var/lib/postgresql/data
+
+  # static_html:
+  #   # image: python:latest
+  #   build:
+  #     context: ./static_html
+  #     dockerfile: static.DockerFile
+  #   ports:
+  #     - "8000:8000"
+  #     - "3000:8000"
+  #   command: python -m http.server 8000
+  #   volumes:
+  #     - ./static_html/src:/app
+
+volumes:
+    dc_managed_db_volume:
+
+
+    

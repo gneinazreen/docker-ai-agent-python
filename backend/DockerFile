@@ -1,0 +1,27 @@
+#declare what image to use
+
+FROM python:3.12-slim
+
+# curl -X POST -d '{"message": "Hello world "}' http://host.docker.internal:8080/api/chats/
+
+RUN apt-get update && apt-get install -y curl
+#create venv to isolate system level python
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+WORKDIR /app
+# COPY local_folder container_folder
+# RUN mkdir -p /static_folder
+# COPY ./static_html /app
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install -r /tmp/requirements.txt
+COPY ./src .
+# RUN echo "Hello World" > index.html
+#docker build -f DockerFile -t pyapp .
+#docker run -it pyapp
+
+#docker build -f DockerFile -t codingforentrepreneurs/ai-py-app-test:latest .
+# docker tag ai-py-app-test rabbitcarrots/ai-py-app-test:latest
+
+#python -m http.server 8000
+# docker run -it -p 3000:8000 pyapp
+CMD ["python", "-m", "http.server", "8000"]
